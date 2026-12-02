@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Notes Master" />
+  <title>Notes Master</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+  <meta name="theme-color" content="#007AFF" />
+</head>
+<body class="bg-[#F5F5F7] text-[#1D1D1F] m-0 p-0 min-h-screen lg:h-screen lg:overflow-hidden">
+  <div id="root" class="min-h-screen lg:h-full"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    const INITIAL_DATA = {
+      S7: {
+        id: "S7",
+        title: "Semestre 7 (M1)",
+        columns: ["Note 1", "Note 2", "Note 3"],
+        hasLevel: true,
+        blocks: [
+          {
+            id: "s7_b1",
+            name: "Utiliser les outils numériques et programmer",
+            level: 1,
+            blockWeight: 1,
+            ues: [
+              { id: "s7_u1", name: "Python et Programmation orientée objet", weight: 4, grades: [16.5, 16.5, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s7_u2", name: "Bases de données", weight: 3, grades: [13, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s7_u3", name: "Analyse numérique matricielle", weight: 4, grades: [7, 7, 16], gradeWeights: [1, 1, 1], activeCols: [true, true, true], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false }
+            ]
+          },
+          {
+            id: "s7_b2",
+            name: "Résoudre des problèmes complexes grâce à l'ingénierie mathématique",
+            level: 1,
+            blockWeight: 1,
+            ues: [
+              { id: "s7_u4", name: "Analyse appliquée", weight: 4, grades: [14.5, 10, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s7_u5", name: "Théorie des matrices", weight: 3, grades: [12.5, 12, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s7_u6", name: "Programmation linéaire et dynamique", weight: 5, grades: [10, 12, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false }
+            ]
+          },
+          {
+            id: "s7_b3",
+            name: "Analyser des données et les exploiter",
+            level: 1,
+            blockWeight: 1,
+            ues: [
+              { id: "s7_u7", name: "Probabilités", weight: 1, grades: [7.5, 5.5, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false }
+            ]
+          },
+          {
+            id: "s7_b4",
+            name: "Communiquer à l'oral et à l'écrit dans un environnement professionnel",
+            level: 1,
+            blockWeight: 1,
+            ues: [
+              { id: "s7_u8", name: "Anglais", weight: 1, grades: [15, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false }
+            ]
+          }
+        ]
+      },
+      S8: {
+        id: "S8",
+        title: "Semestre 8 (M1)",
+        columns: ["Note 1", "Note 2", "Note 3"],
+        hasLevel: true,
+        blocks: [
+          {
+            id: "s8_b1",
+            name: "Utiliser les outils numériques et programmer",
+            level: 2,
+            blockWeight: 1,
+            ues: [
+              { id: "s8_u1", name: "Logiciel R", weight: 2, grades: [18, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s8_u2", name: "Administration des systèmes de réseaux", weight: 1, grades: [20, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s8_u3", name: "Bases de données NoSQL", weight: 2, grades: [5, 20, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s8_u4", name: "Systèmes d'information décisionnels", weight: 3, grades: [18, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s8_u5", name: "Bases de données et représentation", weight: 2, grades: [15.5, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false }
+            ]
+          },
+          {
+            id: "s8_b2",
+            name: "Résoudre des problèmes complexes grâce à l'ingénierie mathématique",
+            level: 1,
+            blockWeight: 1,
+            ues: [
+              { id: "s8_u6", name: "Méthode des éléments finis et applications", weight: 1, grades: [19.5, 10, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s8_u7", name: "Optimisation fonctionnelle", weight: 1, grades: [14, 17, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false }
+            ]
+          },
+          {
+            id: "s8_b3",
+            name: "Analyser des données et les exploiter",
+            level: 2,
+            blockWeight: 1,
+            ues: [
+              { id: "s8_u8", name: "Statistiques", weight: 1, grades: [9, 13, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false }
+            ]
+          },
+          {
+            id: "s8_b4",
+            name: "Communiquer à l'oral et à l'écrit dans un environnement professionnel",
+            level: 1,
+            blockWeight: 1,
+            ues: [
+              { id: "s8_u9", name: "Anglais", weight: 1, grades: [16, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false }
+            ]
+          },
+          {
+            id: "s8_b5",
+            name: "S'intégrer dans une organisation",
+            level: 1,
+            blockWeight: 1,
+            ues: [
+              { id: "s8_u10", name: "Projet 1", weight: 1, grades: [14, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false }
+            ]
+          }
+        ]
+      },
+      S9: {
+        id: "S9",
+        title: "Semestre 9 (M2)",
+        columns: ["Note 1", "Note 2", "Note 3"],
+        hasLevel: false,
+        blocks: [
+          {
+            id: "s9_b1",
+            name: "Utiliser les outils numériques et programmer",
+            level: 1,
+            blockWeight: 9,
+            ues: [
+              { id: "s9_u1", name: "Calcul massivement parallèle", weight: 2, grades: [12, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s9_u2", name: "Apprentissage statistique et automatique", weight: 2, grades: [12, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s9_u3", name: "Apprentissage profond", weight: 2, grades: [12, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s9_u4", name: "Analyse big data et apprentissage", weight: 2, grades: [12, 12, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s9_u5", name: "Optimisation métaheuristique", weight: 1, grades: [12, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false }
+            ]
+          },
+          {
+            id: "s9_b2",
+            name: "Résoudre des problèmes complexes grâce à l'ingénierie mathématique",
+            level: 1,
+            blockWeight: 8,
+            ues: [
+              { id: "s9_u6", name: "Analyse images et vision par ordinateur", weight: 2, grades: [12, 12, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s9_u7", name: "Analyse de Fourier", weight: 2, grades: [8, 12, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s9_u8", name: "Théorie du signal", weight: 2, grades: [10, 12, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s9_u9", name: "Graphes et automates", weight: 2, grades: [12, 12, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false }
+            ]
+          },
+          {
+            id: "s9_b3",
+            name: "Analyser des données et les exploiter",
+            level: 1,
+            blockWeight: 7,
+            ues: [
+              { id: "s9_u10", name: "Régression linéaire", weight: 2, grades: [16, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s9_u11", name: "Mathématiques pour les réseaux de neurones", weight: 1, grades: [12, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s9_u12", name: "Analyse factorielle avec R et Python", weight: 1, grades: [12, 12, 12], gradeWeights: [1, 1, 1], activeCols: [true, true, true], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s9_u13", name: "Séries temporelles", weight: 1, grades: [12, 12, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false }
+            ]
+          },
+          {
+            id: "s9_b4",
+            name: "Communiquer à l'oral et à l'écrit dans un environnement",
+            level: 1,
+            blockWeight: 6,
+            ues: [
+              { id: "s9_u14", name: "Initiation à la recherche", weight: 1, grades: [12, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s9_u15", name: "Rédaction CV", weight: 1, grades: [12, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s9_u16", name: "Anglais", weight: 2, grades: [12, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s9_u17", name: "Communication", weight: 1, grades: [12, 12, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false },
+              { id: "s9_u18", name: "Transformation numérique et IA", weight: 1, grades: [12, 12, null], gradeWeights: [1, 1, 1], activeCols: [true, true, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false }
+            ]
+          }
+        ]
+      },
+      S10: {
+        id: "S10",
+        title: "Semestre 10 (M2)",
+        columns: ["Note 1", "Note 2", "Note 3"],
+        hasLevel: false,
+        blocks: [
+          {
+            id: "s10_b1",
+            name: "S'intégrer dans une organisation",
+            level: 1,
+            blockWeight: 1,
+            ues: [
+              { id: "s10_u1", name: "Stage", weight: 1, grades: [12, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false }
+            ]
+          }
+        ]
+      }
+    };
+
+    function calcInitialUeAvg(ue) {
+      let sum = 0, wSum = 0;
+      for (let idx = 0; idx < 3; idx++) {
+        const g = ue.grades[idx];
+        if (ue.activeCols[idx] && g !== null && g !== '' && !isNaN(g)) {
+          const gw = ue.gradeWeights && ue.gradeWeights[idx] !== undefined && ue.gradeWeights[idx] !== '' ? Number(ue.gradeWeights[idx]) : 1;
+          const validWeight = isNaN(gw) || gw < 0 ? 0 : gw;
+          sum += Number(g) * validWeight;
+          wSum += validWeight;
+        }
+      }
+      return wSum > 0 ? sum / wSum : 0;
+    }
+
+    function calcEffectiveUeAvg(ue) {
+      const initAvg = calcInitialUeAvg(ue);
+      if (ue.retakeActive && ue.retakeGrade !== null && ue.retakeGrade !== '' && !isNaN(ue.retakeGrade)) {
+        return Math.max(initAvg, Number(ue.retakeGrade));
+      }
+      return initAvg;
+    }
+
+    function calcBlockAvg(block) {
+      let sum = 0, wSum = 0;
+      block.ues.forEach(ue => {
+        const w = Number(ue.weight) || 0;
+        sum += calcEffectiveUeAvg(ue) * w;
+        wSum += w;
+      });
+      return wSum > 0 ? sum / wSum : 0;
+    }
+
+    function calcSemStats(semData, semKey) {
+      let lockedCount = 0, activeCount = 0;
+      semData.blocks.forEach(b => b.ues.forEach(u => u.activeCols.forEach((act, i) => {
+        if (act) { activeCount++; if (u.lockedCols && u.lockedCols[i]) lockedCount++; }
+      })));
+      const blockAvgs = semData.blocks.map(b => {
+        const avg = calcBlockAvg(b);
+        return {
+          id: b.id,
+          name: b.name,
+          level: b.level || 1,
+          weight: Number(b.blockWeight) > 0 ? Number(b.blockWeight) : 1,
+          avg,
+          valid: avg >= 10
+        };
+      });
+      const totalW = blockAvgs.reduce((acc, b) => acc + b.weight, 0);
+      const semAvg = totalW > 0 ? blockAvgs.reduce((acc, b) => acc + b.avg * b.weight, 0) / totalW : 0;
+
+      let semValid = false;
+      if (semKey === 'S7') {
+        semValid = blockAvgs.length > 0 && blockAvgs.every(b => b.valid);
+      } else if (semKey === 'S8') {
+        const check = blockAvgs.length >= 4 ? blockAvgs.slice(0, 4) : blockAvgs;
+        semValid = check.length > 0 && check.every(b => b.valid);
+      } else {
+        semValid = blockAvgs.length > 0 && blockAvgs.every(b => b.valid);
+      }
+      return { blockAvgs, semAvg, semValid, lockedCount, activeCount };
+    }
+
+    function getMention(avg) {
+      if (avg >= 16) return { label: 'Très Bien' };
+      if (avg >= 14) return { label: 'Bien' };
+      if (avg >= 12) return { label: 'Assez Bien' };
+      if (avg >= 10) return { label: 'Passable' };
+      return { label: 'Non validé' };
+    }
+
+    function LockIcon({ locked }) {
+      if (locked) {
+        return (
+          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        );
+      }
+      return (
+        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+        </svg>
+      );
+    }
+
+    const AUTH_SALT = "nm2026_auth_salt_#94xQ";
+    const DEFAULT_AUTH_CREDS = {
+      userHash: "88c0822c6c417b1a1eab8d2372ceb2102e6a71efa7ec249cf4783c198fe0214f",
+      passHash: "60b1a928786f7ecd990144e8e2d2ebe25c01bd6a626e740caddd032477732d29"
+    };
+
+    async function computeSha256(str) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(AUTH_SALT + str);
+      if (window.crypto && window.crypto.subtle) {
+        const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0, ch; i < str.length; i++) {
+        ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    }
+
+    function LoginScreen({ onUnlock }) {
+      const [username, setUsername] = useState('');
+      const [password, setPassword] = useState('');
+      const [remember, setRemember] = useState(true);
+      const [error, setError] = useState('');
+      const [loading, setLoading] = useState(false);
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError('');
+        setLoading(true);
+        try {
+          const storedCredsRaw = localStorage.getItem('notes_master_auth_creds_v1');
+          const creds = storedCredsRaw ? JSON.parse(storedCredsRaw) : DEFAULT_AUTH_CREDS;
+          const uH = await computeSha256(username.trim().toLowerCase());
+          const pH = await computeSha256(password);
+          if (uH === creds.userHash && pH === creds.passHash) {
+            if (remember) {
+              localStorage.setItem('notes_master_session_unlocked', 'true');
+            } else {
+              sessionStorage.setItem('notes_master_session_unlocked', 'true');
+            }
+            onUnlock();
+          } else {
+            setError('Identifiant ou code incorrect.');
+          }
+        } catch (err) {
+          setError('Erreur de vérification.');
+        }
+        setLoading(false);
+      };
+
+      return (
+        <div className="min-h-screen w-screen bg-[#F5F5F7] flex items-center justify-center p-4">
+          <div className="w-full max-w-sm bg-white rounded-3xl shadow-xl border border-gray-200/80 p-8">
+            <div className="flex flex-col items-center text-center mb-6">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#007AFF] to-[#0051A8] text-white flex items-center justify-center shadow-md mb-4">
+                <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </div>
+              <h1 className="text-xl font-bold text-gray-900">Notes Master</h1>
+              <p className="text-xs text-gray-500 mt-1">Accès protégé par empreinte SHA-256</p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1">Identifiant</label>
+                <input
+                  type="text"
+                  autoComplete="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Entrez votre identifiant"
+                  required
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 outline-none text-sm bg-gray-50/50 focus:bg-white transition"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1">Code d'accès</label>
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  required
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 outline-none text-sm bg-gray-50/50 focus:bg-white transition"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                  className="rounded border-gray-300 text-[#007AFF] focus:ring-[#007AFF]"
+                />
+                <span>Rester connecté sur cet appareil</span>
+              </label>
+
+              {error && (
+                <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium text-center">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-2.5 rounded-xl bg-[#007AFF] hover:bg-[#0062CC] text-white font-semibold text-sm shadow-sm transition disabled:opacity-50"
+              >
+                {loading ? 'Vérification...' : 'Déverrouiller'}
+              </button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    function SecurityModal({ onClose }) {
+      const [newUser, setNewUser] = useState('');
+      const [newPass, setNewPass] = useState('');
+      const [confirmPass, setConfirmPass] = useState('');
+      const [generatedHashes, setGeneratedHashes] = useState(null);
+      const [statusMsg, setStatusMsg] = useState('');
+
+      const handleUpdateCreds = async (e) => {
+        e.preventDefault();
+        if (!newUser.trim() || !newPass) {
+          setStatusMsg('Veuillez remplir un identifiant et un code.');
+          return;
+        }
+        if (newPass !== confirmPass) {
+          setStatusMsg('Les deux codes ne correspondent pas.');
+          return;
+        }
+        const uH = await computeSha256(newUser.trim().toLowerCase());
+        const pH = await computeSha256(newPass);
+        const creds = { userHash: uH, passHash: pH };
+        localStorage.setItem('notes_master_auth_creds_v1', JSON.stringify(creds));
+        setGeneratedHashes(creds);
+        setStatusMsg('Identifiants enregistrés sur cet appareil !');
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-gray-200 p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <h2 className="text-base font-bold text-gray-900">Sécurité & Identifiants</h2>
+              <button onClick={onClose} className="text-gray-400 hover:text-gray-700 text-sm font-semibold px-2 py-1">✕</button>
+            </div>
+
+            <form onSubmit={handleUpdateCreds} className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1">Nouvel identifiant</label>
+                <input
+                  type="text"
+                  value={newUser}
+                  onChange={(e) => setNewUser(e.target.value)}
+                  placeholder="Ex: hugo"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:border-[#007AFF]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1">Nouveau code</label>
+                <input
+                  type="password"
+                  value={newPass}
+                  onChange={(e) => setNewPass(e.target.value)}
+                  placeholder="Nouveau code secret"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:border-[#007AFF]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1">Confirmer le nouveau code</label>
+                <input
+                  type="password"
+                  value={confirmPass}
+                  onChange={(e) => setConfirmPass(e.target.value)}
+                  placeholder="Confirmer le code"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:border-[#007AFF]"
+                />
+              </div>
+
+              {statusMsg && (
+                <div className="p-2 rounded-lg bg-blue-50 text-blue-800 text-xs font-medium">
+                  {statusMsg}
+                </div>
+              )}
+
+              {generatedHashes && (
+                <div className="p-2.5 rounded-lg bg-gray-50 border border-gray-200 text-[11px] space-y-1">
+                  <div className="font-semibold text-gray-700">Empreintes SHA-256 pour GitHub (index.html) :</div>
+                  <div className="font-mono break-all text-gray-600 select-all">userHash: "{generatedHashes.userHash}"</div>
+                  <div className="font-mono break-all text-gray-600 select-all">passHash: "{generatedHashes.passHash}"</div>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={onClose} className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-medium text-gray-700">
+                  Fermer
+                </button>
+                <button type="submit" className="px-3.5 py-1.5 rounded-lg bg-[#007AFF] hover:bg-[#0062CC] text-xs font-semibold text-white">
+                  Enregistrer
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    function AutoGrowTextField({ value, onChange, className = '', placeholder = '' }) {
+      const ref = React.useRef(null);
+
+      const syncHeight = React.useCallback(() => {
+        const el = ref.current;
+        if (!el) return;
+        el.style.height = '0px';
+        el.style.height = el.scrollHeight + 'px';
+      }, []);
+
+      React.useLayoutEffect(() => {
+        syncHeight();
+      }, [value, syncHeight]);
+
+      React.useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        let ro = null;
+        if (typeof ResizeObserver !== 'undefined') {
+          ro = new ResizeObserver(() => syncHeight());
+          ro.observe(el);
+        }
+        window.addEventListener('resize', syncHeight);
+        return () => {
+          if (ro) ro.disconnect();
+          window.removeEventListener('resize', syncHeight);
+        };
+      }, [syncHeight]);
+
+      return (
+        <textarea
+          ref={ref}
+          rows={1}
+          value={value}
+          placeholder={placeholder}
+          onInput={syncHeight}
+          onChange={(e) => {
+            onChange(e);
+            requestAnimationFrame(syncHeight);
+          }}
+          style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}
+          className={`${className} w-full block resize-none overflow-hidden`}
+        />
+      );
+    }
+
+    const SUPABASE_URL = "https://zrmodzporiwnsbujlrao.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_4aRmz0281noKjWtcfYBe4A_da8H9Ccs";
+    const SUPABASE_SYNC_ROW_ID = "hugo_flz";
+
+    async function fetchCloudNotes() {
+      const url = `${SUPABASE_URL}/rest/v1/notes_master_sync?id=eq.${encodeURIComponent(SUPABASE_SYNC_ROW_ID)}&select=payload,updated_at`;
+      const res = await fetch(url, {
+        method: "GET",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Accept": "application/json"
+        }
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) {
+        return null;
+      }
+      return rows[0];
+    }
+
+    async function pushCloudNotes(payloadObj) {
+      const url = `${SUPABASE_URL}/rest/v1/notes_master_sync?on_conflict=id`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Content-Type": "application/json",
+          "Prefer": "resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify([
+          {
+            id: SUPABASE_SYNC_ROW_ID,
+            payload: payloadObj,
+            updated_at: new Date().toISOString()
+          }
+        ])
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+    }
+
+    function App() {
+      const [data, setData] = useState(() => {
+        try {
+          const saved = localStorage.getItem('notes_master_data_v1');
+          if (!saved) return INITIAL_DATA;
+          const parsed = JSON.parse(saved);
+          ['S7', 'S8', 'S9', 'S10'].forEach(sk => {
+            if (parsed[sk] && parsed[sk].blocks) {
+              parsed[sk].blocks.forEach(b => b.ues.forEach(u => {
+                if (!Array.isArray(u.gradeWeights) || u.gradeWeights.length !== 3) u.gradeWeights = [1, 1, 1];
+                if (u.retakeGrade === undefined) u.retakeGrade = null;
+                if (u.retakeActive === undefined) u.retakeActive = false;
+              }));
+            }
+          });
+          return parsed;
+        } catch (e) { return INITIAL_DATA; }
+      });
+      const [isUnlocked, setIsUnlocked] = useState(() => {
+        return localStorage.getItem('notes_master_session_unlocked') === 'true' ||
+               sessionStorage.getItem('notes_master_session_unlocked') === 'true';
+      });
+      const [securityModalOpen, setSecurityModalOpen] = useState(false);
+      const [activeTab, setActiveTab] = useState('S9');
+      const [editMode, setEditMode] = useState(true);
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [syncState, setSyncState] = useState('idle');
+      const cloudLoadedRef = React.useRef(false);
+      const skipNextPushRef = React.useRef(false);
+      const pushTimerRef = React.useRef(null);
+
+      const handleLockApp = () => {
+        localStorage.removeItem('notes_master_session_unlocked');
+        sessionStorage.removeItem('notes_master_session_unlocked');
+        setIsUnlocked(false);
+      };
+
+      const pullFromCloud = React.useCallback(async () => {
+        setSyncState('syncing');
+        try {
+          const row = await fetchCloudNotes();
+          if (row && row.payload && row.payload.S7 && row.payload.S8 && row.payload.S9 && row.payload.S10) {
+            const normalized = JSON.parse(JSON.stringify(row.payload));
+            ['S7', 'S8', 'S9', 'S10'].forEach(sk => {
+              if (normalized[sk] && normalized[sk].blocks) {
+                normalized[sk].blocks.forEach(b => b.ues.forEach(u => {
+                  if (!Array.isArray(u.gradeWeights) || u.gradeWeights.length !== 3) u.gradeWeights = [1, 1, 1];
+                  if (u.retakeGrade === undefined) u.retakeGrade = null;
+                  if (u.retakeActive === undefined) u.retakeActive = false;
+                }));
+              }
+            });
+            skipNextPushRef.current = true;
+            setData(normalized);
+            try { localStorage.setItem('notes_master_data_v1', JSON.stringify(normalized)); } catch (e) {}
+          }
+          cloudLoadedRef.current = true;
+          setSyncState('synced');
+        } catch (err) {
+          cloudLoadedRef.current = true;
+          setSyncState('error');
+        }
+      }, []);
+
+      useEffect(() => {
+        if (!isUnlocked) return;
+        pullFromCloud();
+        const onFocus = () => pullFromCloud();
+        const onVisible = () => {
+          if (document.visibilityState === 'visible') pullFromCloud();
+        };
+        window.addEventListener('focus', onFocus);
+        document.addEventListener('visibilitychange', onVisible);
+        return () => {
+          window.removeEventListener('focus', onFocus);
+          document.removeEventListener('visibilitychange', onVisible);
+        };
+      }, [isUnlocked, pullFromCloud]);
+
+      useEffect(() => {
+        try { localStorage.setItem('notes_master_data_v1', JSON.stringify(data)); } catch (e) {}
+        if (!isUnlocked || !cloudLoadedRef.current) return;
+        if (skipNextPushRef.current) {
+          skipNextPushRef.current = false;
+          return;
+        }
+        if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
+        setSyncState('syncing');
+        pushTimerRef.current = setTimeout(async () => {
+          try {
+            await pushCloudNotes(data);
+            setSyncState('synced');
+          } catch (err) {
+            setSyncState('error');
+          }
+        }, 450);
+        return () => {
+          if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
+        };
+      }, [data, isUnlocked]);
+
+      const stats = useMemo(() => {
+        const s7 = calcSemStats(data.S7, 'S7');
+        const s8 = calcSemStats(data.S8, 'S8');
+        const s9 = calcSemStats(data.S9, 'S9');
+        const s10 = calcSemStats(data.S10, 'S10');
+
+        const m1Avg = (s7.semAvg + s8.semAvg) / 2;
+        const m2Avg = (s9.semAvg + s10.semAvg) / 2;
+        const masterAvg = (m1Avg + m2Avg) / 2;
+
+        let m1Valid = false;
+        if (s7.blockAvgs.length >= 4 && s8.blockAvgs.length >= 5) {
+          m1Valid =
+            s8.blockAvgs[0].avg >= 10 &&
+            (s7.blockAvgs[1].avg + s8.blockAvgs[1].avg) / 2 >= 10 &&
+            s8.blockAvgs[2].avg >= 10 &&
+            (s7.blockAvgs[3].avg + s8.blockAvgs[3].avg) / 2 >= 10 &&
+            s8.blockAvgs[4].avg >= 10;
+        } else {
+          m1Valid = m1Avg >= 10;
+        }
+
+        const m2Valid = s9.semValid && s10.semValid;
+        const masterValid = m1Valid && m2Valid;
+
+        return { S7: s7, S8: s8, S9: s9, S10: s10, m1Avg, m2Avg, masterAvg, m1Valid, m2Valid, masterValid };
+      }, [data]);
+
+      const handleSemTitleChange = (semKey, newTitle) => {
+        setData(prev => { const next = JSON.parse(JSON.stringify(prev)); next[semKey].title = newTitle; return next; });
+      };
+      const handleColumnNameChange = (semKey, colIdx, newName) => {
+        setData(prev => { const next = JSON.parse(JSON.stringify(prev)); next[semKey].columns[colIdx] = newName; return next; });
+      };
+      const handleBlockChange = (semKey, blockIdx, field, val) => {
+        setData(prev => { const next = JSON.parse(JSON.stringify(prev)); next[semKey].blocks[blockIdx][field] = val; return next; });
+      };
+      const handleAddBlock = (semKey) => {
+        setData(prev => {
+          const next = JSON.parse(JSON.stringify(prev));
+          const id = semKey.toLowerCase() + '_b_' + Date.now();
+          next[semKey].blocks.push({
+            id, name: 'Nouveau bloc de compétences', level: 1, blockWeight: 1,
+            ues: [{ id: id + '_u1', name: 'Nouvelle matière (UE)', weight: 1, grades: [12, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false }]
+          });
+          return next;
+        });
+      };
+      const handleDeleteBlock = (semKey, blockIdx) => {
+        setData(prev => {
+          const next = JSON.parse(JSON.stringify(prev));
+          if (next[semKey].blocks.length <= 1) return prev;
+          next[semKey].blocks.splice(blockIdx, 1);
+          return next;
+        });
+      };
+      const handleUeChange = (semKey, blockIdx, ueIdx, field, val) => {
+        setData(prev => { const next = JSON.parse(JSON.stringify(prev)); next[semKey].blocks[blockIdx].ues[ueIdx][field] = val; return next; });
+      };
+      const handleAddUe = (semKey, blockIdx) => {
+        setData(prev => {
+          const next = JSON.parse(JSON.stringify(prev));
+          next[semKey].blocks[blockIdx].ues.push({
+            id: semKey.toLowerCase() + '_u_' + Date.now(),
+            name: 'Nouvelle matière (UE)', weight: 1, grades: [12, null, null], gradeWeights: [1, 1, 1], activeCols: [true, false, false], lockedCols: [false, false, false], retakeGrade: null, retakeActive: false
+          });
+          return next;
+        });
+      };
+      const handleDeleteUe = (semKey, blockIdx, ueIdx) => {
+        setData(prev => {
+          const next = JSON.parse(JSON.stringify(prev));
+          next[semKey].blocks[blockIdx].ues.splice(ueIdx, 1);
+          return next;
+        });
+      };
+      const toggleActiveCol = (semKey, blockIdx, ueIdx, colIdx) => {
+        setData(prev => {
+          const next = JSON.parse(JSON.stringify(prev));
+          const ue = next[semKey].blocks[blockIdx].ues[ueIdx];
+          if (!Array.isArray(ue.gradeWeights)) ue.gradeWeights = [1, 1, 1];
+          if (ue.activeCols[colIdx]) {
+            if (ue.lockedCols && ue.lockedCols[colIdx]) return prev;
+            ue.activeCols[colIdx] = false; ue.grades[colIdx] = null; ue.gradeWeights[colIdx] = 1; ue.lockedCols[colIdx] = false;
+          } else {
+            ue.activeCols[colIdx] = true;
+            if (ue.grades[colIdx] === null || ue.grades[colIdx] === undefined) ue.grades[colIdx] = 12;
+            if (ue.gradeWeights[colIdx] === null || ue.gradeWeights[colIdx] === undefined) ue.gradeWeights[colIdx] = 1;
+          }
+          return next;
+        });
+      };
+      const handleGradeChange = (semKey, blockIdx, ueIdx, colIdx, val) => {
+        const ue = data[semKey].blocks[blockIdx].ues[ueIdx];
+        if (ue.lockedCols && ue.lockedCols[colIdx]) return;
+        const num = val === '' ? '' : Math.min(20, Math.max(0, parseFloat(val)));
+        setData(prev => {
+          const next = JSON.parse(JSON.stringify(prev));
+          next[semKey].blocks[blockIdx].ues[ueIdx].grades[colIdx] = val === '' ? '' : isNaN(num) ? 0 : num;
+          return next;
+        });
+      };
+      const handleGradeWeightChange = (semKey, blockIdx, ueIdx, colIdx, val) => {
+        const ue = data[semKey].blocks[blockIdx].ues[ueIdx];
+        if (ue.lockedCols && ue.lockedCols[colIdx]) return;
+        const num = val === '' ? '' : Math.max(0, parseFloat(val));
+        setData(prev => {
+          const next = JSON.parse(JSON.stringify(prev));
+          const targetUe = next[semKey].blocks[blockIdx].ues[ueIdx];
+          if (!Array.isArray(targetUe.gradeWeights)) targetUe.gradeWeights = [1, 1, 1];
+          targetUe.gradeWeights[colIdx] = val === '' ? '' : isNaN(num) ? 0 : num;
+          return next;
+        });
+      };
+      const toggleRetake = (semKey, blockIdx, ueIdx) => {
+        setData(prev => {
+          const next = JSON.parse(JSON.stringify(prev));
+          const ue = next[semKey].blocks[blockIdx].ues[ueIdx];
+          if (ue.retakeActive) {
+            ue.retakeActive = false;
+            ue.retakeGrade = null;
+          } else {
+            ue.retakeActive = true;
+            if (ue.retakeGrade === null || ue.retakeGrade === undefined) ue.retakeGrade = 10;
+          }
+          return next;
+        });
+      };
+      const handleRetakeChange = (semKey, blockIdx, ueIdx, val) => {
+        const num = val === '' ? '' : Math.min(20, Math.max(0, parseFloat(val)));
+        setData(prev => {
+          const next = JSON.parse(JSON.stringify(prev));
+          next[semKey].blocks[blockIdx].ues[ueIdx].retakeGrade = val === '' ? '' : isNaN(num) ? 0 : num;
+          return next;
+        });
+      };
+      const toggleLock = (semKey, blockIdx, ueIdx, colIdx) => {
+        setData(prev => {
+          const next = JSON.parse(JSON.stringify(prev));
+          const ue = next[semKey].blocks[blockIdx].ues[ueIdx];
+          if (!ue.lockedCols) ue.lockedCols = [false, false, false];
+          ue.lockedCols[colIdx] = !ue.lockedCols[colIdx];
+          return next;
+        });
+      };
+      const toggleSemLocks = (semKey, lockState) => {
+        setData(prev => {
+          const next = JSON.parse(JSON.stringify(prev));
+          next[semKey].blocks.forEach(b => b.ues.forEach(u => {
+            u.lockedCols = u.activeCols.map(act => act ? lockState : false);
+          }));
+          return next;
+        });
+      };
+      const exportJsonBackup = () => {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'sauvegarde-notes-master.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      const importJsonBackup = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            if (parsed.S7 && parsed.S8 && parsed.S9 && parsed.S10) {
+              setData(parsed);
+            }
+          } catch (err) {}
+        };
+        reader.readAsText(file);
+      };
+
+      const currentSem = data[activeTab];
+      const currentStats = stats[activeTab];
+      const isM1 = activeTab === 'S7' || activeTab === 'S8';
+      const currentYearAvg = isM1 ? stats.m1Avg : stats.m2Avg;
+      const currentYearValid = isM1 ? stats.m1Valid : stats.m2Valid;
+      const currentYearLabel = isM1 ? 'Année M1' : 'Année M2';
+      const masterMention = getMention(stats.masterAvg);
+      const allCurrentLocked = currentStats.activeCount > 0 && currentStats.lockedCount === currentStats.activeCount;
+      const currentSemCompensated = isM1 && !currentStats.semValid && currentYearValid;
+
+      if (!isUnlocked) {
+        return <LoginScreen onUnlock={() => setIsUnlocked(true)} />;
+      }
+
+      return (
+        <div className="flex flex-col lg:flex-row min-h-screen lg:h-screen w-full bg-[#F5F5F7] text-[#1D1D1F]">
+          {securityModalOpen && <SecurityModal onClose={() => setSecurityModalOpen(false)} />}
+          {/* Barre de navigation mobile / iPad portrait */}
+          <div className="lg:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-20">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-base text-[#007AFF]">Notes Master</span>
+              <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">
+                {stats.masterAvg.toFixed(2)}/20
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 overflow-x-auto">
+              {['S7', 'S8', 'S9', 'S10'].map(key => {
+                const isComp = (key === 'S7' || key === 'S8') && !stats[key].semValid && stats.m1Valid;
+                const isOk = stats[key].semValid || isComp;
+                return (
+                  <button
+                    key={key}
+                    onClick={() => setActiveTab(key)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                      activeTab === key
+                        ? 'bg-[#007AFF] text-white'
+                        : isOk
+                          ? 'bg-green-50 text-green-700 border border-green-200'
+                          : 'bg-red-50 text-red-700 border border-red-200'
+                    }`}
+                  >
+                    {key}
+                  </button>
+                );
+              })}
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="ml-1 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 text-xs font-semibold"
+              >
+                {mobileMenuOpen ? 'Fermer' : 'Bilan'}
+              </button>
+            </div>
+          </div>
+
+          {/* Sidebar Desktop + Panneau Bilan Mobile */}
+          <aside className={`${mobileMenuOpen ? 'block' : 'hidden'} lg:flex w-full lg:w-72 bg-white/95 lg:bg-white/80 backdrop-blur-md border-b lg:border-b-0 lg:border-r border-gray-200 flex-col justify-between p-4 lg:overflow-y-auto shrink-0`}>
+            <div>
+              <div className="hidden lg:flex items-center justify-between px-2 pb-4 mb-4 border-b border-gray-100">
+                <div className="flex items-center gap-2">
+                  <div className="flex gap-1.5">
+                    <span className="w-3 h-3 rounded-full bg-[#FF5F56]"></span>
+                    <span className="w-3 h-3 rounded-full bg-[#FFBD2E]"></span>
+                    <span className="w-3 h-3 rounded-full bg-[#27C93F]"></span>
+                  </div>
+                  <span className="ml-1 font-semibold text-sm text-gray-700">Notes Master</span>
+                </div>
+                <button
+                  onClick={() => setEditMode(!editMode)}
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition ${editMode ? 'bg-blue-50 border-blue-300 text-[#007AFF]' : 'bg-gray-100 border-gray-200 text-gray-500'}`}
+                >
+                  {editMode ? 'Édition : ON' : 'Édition : OFF'}
+                </button>
+              </div>
+
+              <div className="mb-5 p-3.5 rounded-2xl bg-gradient-to-br from-[#007AFF] to-[#0051A8] text-white shadow-md">
+                <div className="flex items-center justify-between text-[11px] uppercase tracking-wider opacity-85 font-semibold mb-1">
+                  <span>Moyenne Générale Master</span>
+                  <span>{stats.masterValid ? '✅ Diplômé' : '❌ En cours'}</span>
+                </div>
+                <div className="flex items-baseline justify-between mt-1">
+                  <div className="text-2xl font-bold">{stats.masterAvg.toFixed(2)} <span className="text-xs font-normal opacity-80">/ 20</span></div>
+                  <span className="text-[11px] bg-white/20 px-2 py-0.5 rounded-full font-medium backdrop-blur-sm">Mention {masterMention.label}</span>
+                </div>
+              </div>
+
+              <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-2 mb-2">Master 1 (Compensation inter-blocs)</div>
+              {['S7', 'S8'].map(key => {
+                const isComp = !stats[key].semValid && stats.m1Valid;
+                const isOk = stats[key].semValid || isComp;
+                return (
+                  <button
+                    key={key}
+                    onClick={() => { setActiveTab(key); setMobileMenuOpen(false); }}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium mb-1 transition ${activeTab === key ? 'bg-[#007AFF] text-white shadow-sm' : 'text-gray-700 hover:bg-gray-100'}`}
+                  >
+                    <div className="flex items-center gap-2 truncate pr-2">
+                      <span className="truncate">{data[key].title}</span>
+                      {stats[key].lockedCount > 0 && (
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-semibold shrink-0 ${activeTab === key ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800'}`}>
+                          🔒 {stats[key].lockedCount}/{stats[key].activeCount}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {isComp && (
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-semibold ${activeTab === key ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}`} title="Admis par compensation annuelle">
+                          Comp.
+                        </span>
+                      )}
+                      <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${activeTab === key ? 'bg-white/20 text-white' : isOk ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{stats[key].semAvg.toFixed(2)}</span>
+                    </div>
+                  </button>
+                );
+              })}
+
+              <div className="mt-2 p-3 rounded-xl bg-gray-50 border border-gray-200/80 mb-5 space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-medium text-gray-600">
+                  <span>Moyenne Année M1</span>
+                  <span className="font-bold text-gray-900">{stats.m1Avg.toFixed(2)} / 20</span>
+                </div>
+                <div className="flex items-center justify-between text-xs font-medium text-gray-600">
+                  <span>Validation M1</span>
+                  <span className={`px-2 py-0.5 rounded-full font-semibold ${stats.m1Valid ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{stats.m1Valid ? '✅ Validée' : '❌ Non validée'}</span>
+                </div>
+              </div>
+
+              <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-2 mb-2">Master 2 (Sans compensation)</div>
+              {['S9', 'S10'].map(key => {
+                const isOk = stats[key].semValid;
+                return (
+                  <button
+                    key={key}
+                    onClick={() => { setActiveTab(key); setMobileMenuOpen(false); }}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium mb-1 transition ${activeTab === key ? 'bg-[#007AFF] text-white shadow-sm' : 'text-gray-700 hover:bg-gray-100'}`}
+                  >
+                    <div className="flex items-center gap-2 truncate pr-2">
+                      <span className="truncate">{data[key].title}</span>
+                      {stats[key].lockedCount > 0 && (
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-semibold shrink-0 ${activeTab === key ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800'}`}>
+                          🔒 {stats[key].lockedCount}/{stats[key].activeCount}
+                        </span>
+                      )}
+                    </div>
+                    <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${activeTab === key ? 'bg-white/20 text-white' : isOk ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{stats[key].semAvg.toFixed(2)}</span>
+                  </button>
+                );
+              })}
+
+              <div className="mt-2 p-3 rounded-xl bg-gray-50 border border-gray-200/80 space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-medium text-gray-600">
+                  <span>Moyenne Année M2</span>
+                  <span className="font-bold text-gray-900">{stats.m2Avg.toFixed(2)} / 20</span>
+                </div>
+                <div className="flex items-center justify-between text-xs font-medium text-gray-600">
+                  <span>Validation M2</span>
+                  <span className={`px-2 py-0.5 rounded-full font-semibold ${stats.m2Valid ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{stats.m2Valid ? '✅ Validée (tous blocs ≥ 10)' : '❌ Non validée'}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 pt-3 border-t border-gray-200/80 space-y-2">
+              <div className="flex items-center justify-between px-1">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">Sync Auto Mac ↔ iPad</span>
+                <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                  syncState === 'synced' ? 'bg-green-100 text-green-700' :
+                  syncState === 'syncing' ? 'bg-blue-100 text-[#007AFF]' :
+                  syncState === 'error' ? 'bg-red-100 text-red-700' :
+                  'bg-gray-100 text-gray-500'
+                }`}>
+                  {syncState === 'synced' ? '☁️ À jour' : syncState === 'syncing' ? '⏳ Sync...' : syncState === 'error' ? '⚠️ Hors ligne' : '☁️ Prêt'}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={exportJsonBackup}
+                  className="py-1.5 px-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-medium transition text-center"
+                >
+                  Exporter .json
+                </button>
+                <label className="py-1.5 px-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-medium transition text-center cursor-pointer">
+                  Importer .json
+                  <input type="file" accept=".json,application/json" onChange={importJsonBackup} className="hidden" />
+                </label>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setSecurityModalOpen(true)}
+                  className="py-1.5 px-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#007AFF] text-xs font-medium transition text-center"
+                >
+                  Changer code
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLockApp}
+                  className="py-1.5 px-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-medium transition text-center"
+                >
+                  Verrouiller l'app
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <main className="flex-1 flex flex-col lg:overflow-hidden">
+            <header className="bg-white/80 backdrop-blur-md border-b border-gray-200 px-4 sm:px-8 py-4 flex items-center justify-between gap-4 flex-wrap">
+              <div>
+                <div className="flex items-center gap-3 flex-wrap">
+                  {editMode ? (
+                    <input
+                      type="text"
+                      value={currentSem.title}
+                      onChange={(e) => handleSemTitleChange(activeTab, e.target.value)}
+                      className="text-xl sm:text-2xl font-bold tracking-tight bg-white border border-gray-300 focus:border-[#007AFF] rounded-lg px-2.5 py-0.5 outline-none"
+                    />
+                  ) : (
+                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight">{currentSem.title}</h1>
+                  )}
+                  <button
+                    onClick={() => toggleSemLocks(activeTab, !allCurrentLocked)}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition ${allCurrentLocked ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <LockIcon locked={allCurrentLocked} />
+                    <span>{allCurrentLocked ? 'Tout déverrouiller' : 'Tout verrouiller'} ({currentStats.lockedCount}/{currentStats.activeCount})</span>
+                  </button>
+                  <button
+                    onClick={() => setEditMode(!editMode)}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition ${editMode ? 'bg-blue-50 border-blue-300 text-[#007AFF]' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <span>{editMode ? '✏️ Mode Édition ON' : '✏️ Mode Édition OFF'}</span>
+                  </button>
+                </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  {isM1
+                    ? "M1 : Validation par niveau et compensation annuelle. Rattrapage activable sur toute UE < 10 (ou via + Rattrapage)."
+                    : "M2 (S9 & S10) : Aucune compensation entre les blocs — chaque bloc doit être ≥ 10/20 pour valider le semestre."}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+                <div className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-right">
+                  <div className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Moyenne {activeTab}</div>
+                  <div className="text-base sm:text-lg font-bold text-[#007AFF]">{currentStats.semAvg.toFixed(2)} <span className="text-xs font-normal text-gray-400">/ 20</span></div>
+                </div>
+                <div className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-right">
+                  <div className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">{currentYearLabel}</div>
+                  <div className="text-base sm:text-lg font-bold text-gray-900">{currentYearAvg.toFixed(2)} <span className="text-xs font-normal text-gray-400">/ 20</span></div>
+                </div>
+                <div className="bg-blue-50/70 border border-blue-200 rounded-xl px-3 py-1.5 text-right">
+                  <div className="text-[10px] uppercase tracking-wider text-blue-600 font-semibold">Master</div>
+                  <div className="text-base sm:text-lg font-bold text-blue-900">{stats.masterAvg.toFixed(2)} <span className="text-xs font-normal text-blue-500">/ 20</span></div>
+                </div>
+                <div className={`border rounded-xl px-3 py-1.5 text-right ${currentStats.semValid ? 'bg-green-50 border-green-200 text-green-800' : currentSemCompensated ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800'}`}>
+                  <div className="text-[10px] uppercase tracking-wider opacity-75 font-semibold">Statut {activeTab}</div>
+                  <div className="text-base sm:text-lg font-bold">{currentStats.semValid ? '✅ Validé' : currentSemCompensated ? '✅ Admis (Comp.)' : '❌ Non validé'}</div>
+                </div>
+              </div>
+            </header>
+
+            <div className="flex-1 lg:overflow-y-auto p-4 sm:p-8 space-y-6">
+              {currentSem.blocks.map((block, bIdx) => {
+                const bAvg = currentStats.blockAvgs[bIdx] ? currentStats.blockAvgs[bIdx].avg : 0;
+                const bValid = currentStats.blockAvgs[bIdx] ? currentStats.blockAvgs[bIdx].valid : false;
+                const bCompensated = isM1 && !bValid && currentYearValid;
+                const blockAllowsRetake = !bValid && !bCompensated;
+
+                return (
+                  <div key={block.id} className="bg-white rounded-2xl shadow-sm border border-gray-200/80 overflow-hidden">
+                    <div className="px-4 sm:px-6 py-4 bg-gray-50/70 border-b border-gray-200/80 flex items-center justify-between gap-4 flex-wrap">
+                      <div className="flex items-center gap-3 flex-1 min-w-[240px] flex-wrap">
+                        {editMode ? (
+                          <div className="flex-1 min-w-[260px]">
+                            <AutoGrowTextField
+                              value={block.name}
+                              onChange={(e) => handleBlockChange(activeTab, bIdx, 'name', e.target.value)}
+                              className="font-semibold text-sm text-gray-900 bg-white border border-gray-300 focus:border-[#007AFF] rounded-lg px-2.5 py-1.5 outline-none leading-snug"
+                            />
+                          </div>
+                        ) : (
+                          <span className="font-semibold text-sm text-gray-900 break-words leading-snug flex-1 min-w-[260px]">{block.name}</span>
+                        )}
+                        {editMode ? (
+                          <button
+                            type="button"
+                            onClick={() => handleBlockChange(activeTab, bIdx, 'level', block.level === 2 ? 1 : 2)}
+                            className={`text-xs px-2.5 py-1 rounded-full font-medium border transition ${block.level === 2 ? 'bg-purple-100 text-purple-700 border-purple-300' : 'bg-blue-100 text-blue-700 border-blue-300'}`}
+                            title="Cliquer pour basculer entre Niveau 1 et Niveau 2"
+                          >
+                            Niveau {block.level || 1} ↻
+                          </button>
+                        ) : (
+                          currentSem.hasLevel && (
+                            <span className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${block.level === 2 ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>Niveau {block.level || 1}</span>
+                          )
+                        )}
+                        {editMode ? (
+                          <div className="flex items-center gap-1 text-xs bg-gray-200/80 text-gray-700 px-2.5 py-0.5 rounded-full font-medium">
+                            <span>Coef bloc :</span>
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.5"
+                              value={block.blockWeight ?? 1}
+                              onChange={(e) => handleBlockChange(activeTab, bIdx, 'blockWeight', parseFloat(e.target.value) || 0)}
+                              className="w-12 text-center bg-white border border-gray-300 rounded px-1 py-0.5 text-xs font-bold text-gray-900 outline-none"
+                            />
+                          </div>
+                        ) : (
+                          <span className="text-xs px-2.5 py-0.5 rounded-full bg-gray-200 text-gray-700 font-medium">Coef bloc : {block.blockWeight ?? 1}</span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-3 flex-wrap">
+                        <span className="text-xs text-gray-500">Moyenne bloc : <strong className="text-gray-900 text-sm">{bAvg.toFixed(2)}</strong></span>
+                        <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${bValid ? 'bg-green-100 text-green-700' : bCompensated ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
+                          {bValid ? '✅ Validé' : bCompensated ? '✅ Admis (Comp.)' : '❌ < 10 (Rattrapage possible)'}
+                        </span>
+                        {editMode && currentSem.blocks.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteBlock(activeTab, bIdx)}
+                            className="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 text-xs font-medium transition"
+                            title="Supprimer ce bloc"
+                          >
+                            Supprimer bloc
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse min-w-[820px]">
+                        <thead>
+                          <tr className="border-b border-gray-100 text-[11px] uppercase tracking-wider text-gray-400">
+                            <th className="py-3 px-4 sm:px-6 min-w-[260px] w-[36%]">Unité d'Enseignement (UE)</th>
+                            <th className="py-3 px-2 text-center w-20 whitespace-nowrap">Coef UE</th>
+                            {currentSem.columns.map((col, idx) => (
+                              <th key={idx} className="py-3 px-2 text-center w-36">
+                                {editMode ? (
+                                  <input
+                                    type="text"
+                                    value={col}
+                                    onChange={(e) => handleColumnNameChange(activeTab, idx, e.target.value)}
+                                    className="w-24 text-center bg-gray-50 border border-gray-200 focus:border-[#007AFF] rounded px-1.5 py-0.5 text-[11px] font-semibold text-gray-700 outline-none"
+                                  />
+                                ) : <span className="whitespace-nowrap">{col}</span>}
+                              </th>
+                            ))}
+                            <th className="py-3 px-2 text-center w-32 text-orange-600 whitespace-nowrap">Rattrapage</th>
+                            <th className="py-3 px-4 sm:px-6 text-right w-24 whitespace-nowrap">Moy. UE</th>
+                            {editMode && <th className="py-3 pr-3 text-center w-10"></th>}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100 text-sm">
+                          {block.ues.map((ue, uIdx) => {
+                            const initAvg = calcInitialUeAvg(ue);
+                            const effAvg = calcEffectiveUeAvg(ue);
+                            const gWeights = ue.gradeWeights || [1, 1, 1];
+                            const isRetakeEligible = (initAvg < 10 && blockAllowsRetake) || ue.retakeActive;
+
+                            return (
+                              <tr key={ue.id} className="hover:bg-gray-50/50 transition">
+                                <td className="py-2.5 px-4 sm:px-6 font-medium text-gray-800 break-words leading-snug">
+                                  {editMode ? (
+                                    <AutoGrowTextField
+                                      value={ue.name}
+                                      onChange={(e) => handleUeChange(activeTab, bIdx, uIdx, 'name', e.target.value)}
+                                      className="w-full bg-white border border-gray-200 focus:border-[#007AFF] rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-800 outline-none leading-snug"
+                                    />
+                                  ) : <span className="break-words leading-snug">{ue.name}</span>}
+                                </td>
+                                <td className="py-2.5 px-2 text-center text-xs text-gray-500 font-mono">
+                                  {editMode ? (
+                                    <div className="inline-flex items-center gap-0.5">
+                                      <span>×</span>
+                                      <input
+                                        type="number"
+                                        min="0"
+                                        step="0.5"
+                                        value={ue.weight}
+                                        onChange={(e) => handleUeChange(activeTab, bIdx, uIdx, 'weight', parseFloat(e.target.value) || 0)}
+                                        className="w-12 text-center bg-white border border-gray-300 focus:border-[#007AFF] rounded-lg py-1 px-1 text-xs font-bold text-gray-900 outline-none"
+                                      />
+                                    </div>
+                                  ) : `×${ue.weight}`}
+                                </td>
+                                {ue.activeCols.map((isActive, cIdx) => {
+                                  const isLocked = ue.lockedCols && ue.lockedCols[cIdx];
+                                  const gw = gWeights[cIdx] ?? 1;
+                                  return (
+                                    <td key={cIdx} className="py-2.5 px-2 text-center">
+                                      {isActive ? (
+                                        <div className="inline-flex items-center justify-center gap-1">
+                                          <input
+                                            type="number"
+                                            step="0.25"
+                                            min="0"
+                                            max="20"
+                                            disabled={isLocked}
+                                            value={ue.grades[cIdx] ?? ''}
+                                            onChange={(e) => handleGradeChange(activeTab, bIdx, uIdx, cIdx, e.target.value)}
+                                            className={`w-14 text-center py-1 px-1 rounded-lg border outline-none font-medium transition ${isLocked ? 'bg-amber-50/80 border-amber-300 text-amber-950 font-semibold cursor-not-allowed' : 'border-gray-300 focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 text-gray-900 bg-white shadow-inner'}`}
+                                            title="Note (/20)"
+                                          />
+                                          <div
+                                            className={`inline-flex items-center rounded-md border px-1 py-0.5 text-[11px] font-mono transition ${isLocked ? 'bg-amber-50/60 border-amber-200 text-amber-800' : 'bg-gray-50 border-gray-200 text-gray-600 focus-within:border-[#007AFF] focus-within:bg-white'}`}
+                                            title="Coefficient de cette note dans la matière (par défaut ×1)"
+                                          >
+                                            <span className="text-[10px] text-gray-400 select-none">×</span>
+                                            <input
+                                              type="number"
+                                              step="0.25"
+                                              min="0"
+                                              disabled={isLocked}
+                                              value={gw}
+                                              onChange={(e) => handleGradeWeightChange(activeTab, bIdx, uIdx, cIdx, e.target.value)}
+                                              className="w-8 text-center bg-transparent outline-none font-semibold text-gray-800 disabled:cursor-not-allowed"
+                                            />
+                                          </div>
+                                          <button
+                                            type="button"
+                                            onClick={() => toggleLock(activeTab, bIdx, uIdx, cIdx)}
+                                            title={isLocked ? 'Déverrouiller cette note' : 'Verrouiller cette note'}
+                                            className={`p-1.5 rounded-lg border transition ${isLocked ? 'bg-amber-100 border-amber-300 text-amber-700 hover:bg-amber-200' : 'bg-gray-50 border-gray-200 text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
+                                          >
+                                            <LockIcon locked={isLocked} />
+                                          </button>
+                                          {editMode && !isLocked && (
+                                            <button
+                                              type="button"
+                                              onClick={() => toggleActiveCol(activeTab, bIdx, uIdx, cIdx)}
+                                              title="Désactiver cet emplacement de note (/)"
+                                              className="p-1 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50 text-xs transition"
+                                            >
+                                              ✕
+                                            </button>
+                                          )}
+                                        </div>
+                                      ) : (
+                                        editMode ? (
+                                          <button
+                                            type="button"
+                                            onClick={() => toggleActiveCol(activeTab, bIdx, uIdx, cIdx)}
+                                            title="Activer cet emplacement pour saisir une note"
+                                            className="inline-flex items-center justify-center gap-1 w-24 py-1 rounded-lg bg-gray-100 hover:bg-blue-50 hover:text-[#007AFF] border border-dashed border-gray-300 hover:border-blue-300 text-gray-400 text-xs transition"
+                                          >
+                                            <span>+ note</span>
+                                          </button>
+                                        ) : (
+                                          <span className="inline-block w-24 py-1 rounded-lg bg-gray-100 text-gray-400 text-xs select-none">/</span>
+                                        )
+                                      )}
+                                    </td>
+                                  );
+                                })}
+
+                                {/* Colonne Rattrapage */}
+                                <td className="py-2.5 px-2 text-center">
+                                  {ue.retakeActive ? (
+                                    <div className="inline-flex items-center justify-center gap-1">
+                                      <input
+                                        type="number"
+                                        step="0.25"
+                                        min="0"
+                                        max="20"
+                                        value={ue.retakeGrade ?? ''}
+                                        onChange={(e) => handleRetakeChange(activeTab, bIdx, uIdx, e.target.value)}
+                                        title="Note de rattrapage (/20) — remplace la moyenne initiale si supérieure"
+                                        className="w-16 text-center py-1 px-1.5 rounded-lg border border-orange-300 bg-orange-50/70 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none font-semibold text-orange-950 shadow-inner"
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => toggleRetake(activeTab, bIdx, uIdx)}
+                                        title="Supprimer la note de rattrapage"
+                                        className="p-1 rounded-md text-orange-400 hover:text-red-600 hover:bg-red-50 text-xs transition"
+                                      >
+                                        ✕
+                                      </button>
+                                    </div>
+                                  ) : isRetakeEligible ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleRetake(activeTab, bIdx, uIdx)}
+                                      title="Cette matière est < 10 dans un bloc non validé : ajouter une note de rattrapage"
+                                      className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 border border-dashed border-orange-300 text-xs font-medium transition"
+                                    >
+                                      <span>+ Rattrapage</span>
+                                    </button>
+                                  ) : (
+                                    <span className="inline-block w-24 py-1 rounded-lg bg-gray-50 text-gray-300 text-xs select-none" title="UE validée ou bloc validé : rattrapage non nécessaire">—</span>
+                                  )}
+                                </td>
+
+                                <td className="py-2.5 px-6 text-right font-bold text-gray-900">
+                                  {ue.retakeActive && effAvg > initAvg ? (
+                                    <div className="flex flex-col items-end leading-tight">
+                                      <span className="text-orange-600">{effAvg.toFixed(2)}</span>
+                                      <span className="text-[10px] text-gray-400 line-through font-normal">{initAvg.toFixed(2)}</span>
+                                    </div>
+                                  ) : (
+                                    <span>{effAvg.toFixed(2)}</span>
+                                  )}
+                                </td>
+
+                                {editMode && (
+                                  <td className="py-2.5 pr-4 text-center">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteUe(activeTab, bIdx, uIdx)}
+                                      title="Supprimer cette matière"
+                                      className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition"
+                                    >
+                                      🗑️
+                                    </button>
+                                  </td>
+                                )}
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {editMode && (
+                      <div className="px-6 py-3 bg-gray-50/40 border-t border-gray-100">
+                        <button
+                          type="button"
+                          onClick={() => handleAddUe(activeTab, bIdx)}
+                          className="text-xs font-semibold text-[#007AFF] hover:text-[#0051A8] flex items-center gap-1.5 py-1 px-2.5 rounded-lg hover:bg-blue-50 transition"
+                        >
+                          <span>+ Ajouter une matière (UE) dans ce bloc</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {editMode && (
+                <button
+                  type="button"
+                  onClick={() => handleAddBlock(activeTab)}
+                  className="w-full py-3.5 rounded-2xl border-2 border-dashed border-gray-300 hover:border-[#007AFF] text-gray-500 hover:text-[#007AFF] hover:bg-blue-50/40 font-semibold text-sm transition flex items-center justify-center gap-2"
+                >
+                  <span>+ Ajouter un nouveau bloc de compétences dans {currentSem.title}</span>
+                </button>
+              )}
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
